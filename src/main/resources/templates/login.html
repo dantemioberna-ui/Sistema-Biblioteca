@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión - Biblioteca UTP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0d3b66 0%, #1d78c1 100%);
+        }
+        .login-card { max-width: 430px; width: 100%; border: none; border-radius: 1rem; }
+    </style>
+</head>
+<body>
+
+<div class="card login-card shadow-lg">
+    <div class="card-body p-4 p-md-5">
+        <div class="text-center mb-4">
+            <i class="bi bi-book-half text-primary" style="font-size: 3rem;"></i>
+            <h3 class="fw-bold mt-2 mb-0">Biblioteca UTP</h3>
+            <p class="text-muted">Sistema de Gestión Bibliotecaria</p>
+        </div>
+
+        <!-- Alerta de error -->
+        <div class="alert alert-danger py-2" th:if="${error}">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span th:text="${error}">Error</span>
+        </div>
+        <div class="alert alert-success py-2" th:if="${param.logout}">
+            <i class="bi bi-check-circle-fill"></i> Sesión cerrada correctamente.
+        </div>
+        <div th:if="${exito}" class="alert alert-success py-2 small" th:text="${exito}"></div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Código universitario / Usuario</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" class="form-control" name="username" th:value="${username}"
+                           placeholder="Ej: U25221077" required autofocus>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Contraseña</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input type="password" class="form-control" name="password"
+                           placeholder="Contraseña" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                <i class="bi bi-box-arrow-in-right"></i> Ingresar al sistema
+            </button>
+        </form>
+        <div class="text-center mt-3">
+            <a href="#" class="text-decoration-none small" data-bs-toggle="modal" data-bs-target="#modalRestablecer">
+                ¿Olvidaste tu contraseña? Restablécela aquí
+            </a>
+        </div>
+
+        <hr class="my-4">
+
+                 <div class="small text-center text-muted">
+                    <p class="mb-1 fw-semibold">
+                        <i class="bi bi-book-half text-primary"></i>
+                        "Un lector vive mil vidas antes de morir; aquel que nunca lee vive solo una."
+                    </p>
+                    <span class="fst-italic">— George R. R. Martin</span>
+                </div>
+    </div>
+</div>
+    <!-- Modal Restablecer Contraseña -->
+    <div class="modal fade" id="modalRestablecer" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form th:action="@{/restablecer-password}" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Restablecer contraseña</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="small text-muted">Valida tu identidad con tu código universitario y tu DNI registrado.</p>
+                        <div class="mb-3">
+                            <label class="form-label">Código Universitario / Usuario</label>
+                            <input type="text" name="username" class="form-control" placeholder="Ej. U25221077 o DOC001" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Número de DNI / Documento</label>
+                            <input type="text" name="documento" class="form-control" placeholder="Ingresa tu DNI registrado" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nueva Contraseña</label>
+                            <input type="password" name="nuevaPassword" class="form-control" minlength="4" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary btn-sm">Guardar nueva contraseña</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panel Admin - Biblioteca UTP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container-fluid">
+        <span class="navbar-brand fw-bold"><i class="bi bi-speedometer2"></i> Panel de Administración</span>
+        <div class="d-flex align-items-center text-white">
+            <span class="me-3">
+                <i class="bi bi-person-badge"></i>
+                <span th:text="${usuario.nombre + ' ' + usuario.apellido}">Admin</span>
+                <span class="badge bg-info text-dark ms-1" th:text="${rol}">ROL</span>
+            </span>
+            <a class="btn btn-sm btn-outline-light" th:href="@{/logout}">
+                <i class="bi bi-box-arrow-right"></i> Salir
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid py-4">
+
+    <!-- Mensajes -->
+    <div class="alert alert-success alert-dismissible fade show" th:if="${exito}">
+        <i class="bi bi-check-circle-fill"></i> <span th:text="${exito}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show" th:if="${error}">
+        <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Métricas -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-white bg-primary h-100">
+                <div class="card-body">
+                    <div class="small">Total de libros</div>
+                    <div class="fs-3 fw-bold" th:text="${stats['totalLibros']}">0</div>
+                    <i class="bi bi-book fs-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-white bg-success h-100">
+                <div class="card-body">
+                    <div class="small">Ejemplares disponibles</div>
+                    <div class="fs-3 fw-bold" th:text="${stats['ejemplaresDisponibles']}">0</div>
+                    <i class="bi bi-journal-check fs-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-white bg-warning h-100">
+                <div class="card-body">
+                    <div class="small">Préstamos activos</div>
+                    <div class="fs-3 fw-bold" th:text="${stats['prestamosActivos']}">0</div>
+                    <i class="bi bi-arrow-left-right fs-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-white bg-danger h-100">
+                <div class="card-body">
+                    <div class="small">Préstamos vencidos</div>
+                    <div class="fs-3 fw-bold" th:text="${stats['prestamosVencidos']}">0</div>
+                    <i class="bi bi-exclamation-octagon fs-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estadísticas secundarias -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold"><i class="bi bi-pie-chart"></i> Libros por categoría</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between"
+                        th:each="entry : ${stats['librosPorCategoria']}">
+                        <span th:text="${entry.key}">Categoría</span>
+                        <span class="badge bg-primary rounded-pill" th:text="${entry.value}">0</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold"><i class="bi bi-trophy"></i> Top libros más prestados</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between"
+                        th:each="item : ${stats['librosMasPrestados']}">
+                        <span th:text="${item['titulo']}">Libro</span>
+                        <span class="badge bg-success rounded-pill" th:text="${item['cantidad']}">0</span>
+                    </li>
+                    <li class="list-group-item text-muted" th:if="${#lists.isEmpty(stats['librosMasPrestados'])}">
+                        Aún no hay préstamos registrados.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pestañas -->
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-libros" type="button">
+                <i class="bi bi-book"></i> Libros
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-usuarios" type="button">
+                <i class="bi bi-people"></i> Usuarios
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-prestamos" type="button">
+                <i class="bi bi-arrow-left-right"></i> Préstamos
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content bg-white border border-top-0 p-3 shadow-sm">
+
+        <!-- ============ TAB LIBROS ============ -->
+        <div class="tab-pane fade show active" id="tab-libros">
+            <h6 class="mb-3">Agregar / Editar libro</h6>
+            <form th:action="@{/admin/libros/guardar}" method="post" class="row g-2 mb-4" id="libroForm">
+                <input type="hidden" name="id" id="libroId">
+                <div class="col-md-3">
+                    <input class="form-control" name="titulo" id="libroTitulo" placeholder="Título" required>
+                </div>
+                <div class="col-md-2">
+                    <input class="form-control" name="autor" id="libroAutor" placeholder="Autor" required>
+                </div>
+                <div class="col-md-2">
+                    <input class="form-control" name="isbn" id="libroIsbn" placeholder="ISBN" required>
+                </div>
+                <div class="col-md-2">
+                    <input class="form-control" name="editorial" id="libroEditorial" placeholder="Editorial">
+                </div>
+                <div class="col-md-1">
+                    <input class="form-control" type="number" name="anioPublicacion" id="libroAnio" placeholder="Año">
+                </div>
+                <div class="col-md-1">
+                    <input class="form-control" type="number" min="0" name="stock" id="libroStock" placeholder="Stock" value="1">
+                </div>
+                <div class="col-md-1">
+                    <input class="form-control" type="number" step="0.01" name="precio" id="libroPrecio" placeholder="Precio">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="categoriaId" id="libroCategoria">
+                        <option value="">-- Categoría --</option>
+                        <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <input class="form-control" name="descripcion" id="libroDescripcion" placeholder="Descripción">
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-success w-100" type="submit">
+                        <i class="bi bi-save"></i> <span id="libroFormBtn">Guardar libro</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>ISBN</th><th>Título</th><th>Autor</th><th>Categoría</th>
+                        <th>Stock</th><th>Disp.</th><th class="text-end">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="libro : ${libros}">
+                        <td th:text="${libro.isbn}"></td>
+                        <td th:text="${libro.titulo}"></td>
+                        <td th:text="${libro.autor}"></td>
+                        <td th:text="${libro.categoria != null ? libro.categoria.nombre : '—'}"></td>
+                        <td th:text="${libro.stock}"></td>
+                        <td th:text="${libro.stockDisponible}"></td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-warning libro-edit"
+                                    th:attr="data-id=${libro.id},
+                                             data-isbn=${libro.isbn},
+                                             data-titulo=${libro.titulo},
+                                             data-autor=${libro.autor},
+                                             data-editorial=${libro.editorial},
+                                             data-anio=${libro.anioPublicacion},
+                                             data-stock=${libro.stock},
+                                             data-precio=${libro.precio},
+                                             data-descripcion=${libro.descripcion},
+                                             data-categoria=${libro.categoria != null ? libro.categoria.id : ''}">
+                                <i class="bi bi-pencil"></i> Editar
+                            </button>
+                            <form th:action="@{/admin/libros/eliminar/{id}(id=${libro.id})}"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Eliminar este libro?');">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash"></i> Eliminar
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(libros)}">
+                        <td colspan="7" class="text-center text-muted py-3">No hay libros registrados.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ============ TAB USUARIOS ============ -->
+        <div class="tab-pane fade" id="tab-usuarios">
+            <h6 class="mb-3">Registrar nuevo usuario</h6>
+            <form th:action="@{/admin/usuarios/guardar}" method="post" class="row g-2 mb-4">
+                <div class="col-md-2">
+                    <select class="form-select" name="tipo">
+                        <option value="ESTUDIANTE">Estudiante</option>
+                        <option value="DOCENTE">Docente</option>
+                    </select>
+                </div>
+                <div class="col-md-2"><input class="form-control" name="nombre" placeholder="Nombres" required></div>
+                <div class="col-md-2"><input class="form-control" name="apellido" placeholder="Apellidos" required></div>
+                <div class="col-md-2"><input class="form-control" name="documento" placeholder="DNI" required></div>
+                <div class="col-md-2"><input class="form-control" name="username" placeholder="Código / usuario" required></div>
+                <div class="col-md-2"><input class="form-control" type="password" name="password" placeholder="Contraseña" required></div>
+                <div class="col-md-3"><input class="form-control" name="email" placeholder="Email"></div>
+                <div class="col-md-3"><input class="form-control" name="telefono" placeholder="Teléfono"></div>
+                <div class="col-md-3"><input class="form-control" name="carrera" placeholder="Carrera (Estudiante)"></div>
+                <div class="col-md-1"><input class="form-control" type="number" name="ciclo" placeholder="Ciclo"></div>
+                <div class="col-md-2">
+                    <button class="btn btn-success w-100" type="submit">
+                        <i class="bi bi-person-plus"></i> Registrar
+                    </button>
+                </div>
+                <div class="col-md-3"><input class="form-control" name="especialidad" placeholder="Especialidad (Docente)"></div>
+                <div class="col-md-3"><input class="form-control" name="departamento" placeholder="Departamento (Docente)"></div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Tipo</th><th>Código / Usuario</th><th>Nombre</th>
+                        <th>Documento</th><th>Estado</th><th class="text-end">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="persona : ${personas}">
+                        <td><span class="badge bg-secondary" th:text="${persona.tipo}">Tipo</span></td>
+                        <td th:text="${persona.username}"></td>
+                        <td th:text="${persona.nombre + ' ' + persona.apellido}"></td>
+                        <td th:text="${persona.documento}"></td>
+                        <td>
+                            <span class="badge bg-success" th:if="${persona.tipo == 'ESTUDIANTE' and !persona.sancionado}">Sin sanción</span>
+                            <span class="badge bg-danger" th:if="${persona.tipo == 'ESTUDIANTE' and persona.sancionado}">Sancionado (S/ <span th:text="${persona.montoSancion}"></span>)</span>
+                            <span class="badge bg-secondary" th:if="${persona.tipo != 'ESTUDIANTE'}">No aplica</span>
+                        </td>
+                        <td class="text-end">
+                            <form th:if="${persona.tipo == 'ESTUDIANTE' and persona.sancionado}"
+                                  th:action="@{/admin/sanciones/levantar/{id}(id=${persona.id})}"
+                                  method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-check2-circle"></i> Levantar sanción
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ============ TAB PRÉSTAMOS ============ -->
+        <div class="tab-pane fade" id="tab-prestamos">
+            <h6 class="mb-3">Control de préstamos / devoluciones / sanciones</h6>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>#</th><th>Libro</th><th>Prestatario</th><th>Préstamo</th>
+                        <th>Devolución esperada</th><th>Estado</th><th>Sanción (S/)</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${prestamos}">
+                        <td th:text="${p.id}"></td>
+                        <td th:text="${p.libro.titulo}"></td>
+                        <td th:text="${p.prestatario.nombre + ' ' + p.prestatario.apellido}"></td>
+                        <td th:text="${p.fechaPrestamo}"></td>
+                        <td th:text="${p.fechaDevolucionEsperada}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${p.estado.name() == 'DEVUELTO'} ? 'bg-success' :
+                                                  (${p.estado.name() == 'RETRASADO'} ? 'bg-danger' : 'bg-info')"
+                                  th:text="${p.estado}">ESTADO</span>
+                        </td>
+                        <td th:text="${p.sancion}"></td>
+                        <td class="text-end">
+                            <form th:if="${p.estado.name() != 'DEVUELTO'}"
+                                  th:action="@{/admin/prestamos/devolver/{id}(id=${p.id})}"
+                                  method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-arrow-return-left"></i> Devolver
+                                </button>
+                            </form>
+                            <button type="button" class="btn btn-sm btn-danger sancion-btn"
+                                    data-bs-toggle="modal" data-bs-target="#sancionModal"
+                                    th:attr="data-persona-id=${p.prestatario.id},
+                                             data-persona-nombre=${p.prestatario.nombre + ' ' + p.prestatario.apellido}">
+                                <i class="bi bi-exclamation-triangle"></i> Sancionar
+                            </button>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(prestamos)}">
+                        <td colspan="8" class="text-center text-muted py-3">No hay préstamos registrados.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sancionar -->
+<div class="modal fade" id="sancionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form th:action="@{/admin/sanciones/aplicar}" method="post">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="bi bi-exclamation-triangle"></i> Aplicar sanción</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="personaId" id="sancionPersonaId">
+                    <p>Usuario: <strong id="sancionPersonaNombre"></strong></p>
+                    <div class="mb-3">
+                        <label class="form-label">Monto (S/)</label>
+                        <input type="number" step="0.01" min="0" class="form-control" name="monto"
+                               value="10.00" required>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label">Motivo</label>
+                        <input type="text" class="form-control" name="motivo"
+                               placeholder="Ej: Retraso en la devolución" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Aplicar sanción</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Activar pestañas manualmente para garantizar funcionamiento 100%
+    document.querySelectorAll('[data-bs-toggle="tab"]').forEach(function (tabBtn) {
+        tabBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelectorAll('[data-bs-toggle="tab"]').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('show', 'active'));
+            tabBtn.classList.add('active');
+            const target = document.querySelector(tabBtn.getAttribute('data-bs-target'));
+            if (target) {
+                target.classList.add('show', 'active');
+            }
+        });
+    });
+
+    // Precargar formulario de edición de libro
+    document.querySelectorAll('.libro-edit').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var d = btn.dataset;
+            document.getElementById('libroId').value = d.id || '';
+            document.getElementById('libroTitulo').value = d.titulo || '';
+            document.getElementById('libroAutor').value = d.autor || '';
+            document.getElementById('libroIsbn').value = d.isbn || '';
+            document.getElementById('libroEditorial').value = d.editorial || '';
+            document.getElementById('libroAnio').value = d.anio || '';
+            document.getElementById('libroStock').value = d.stock || '1';
+            document.getElementById('libroPrecio').value = d.precio || '0';
+            document.getElementById('libroDescripcion').value = d.descripcion || '';
+            document.getElementById('libroCategoria').value = d.categoria || '';
+            document.getElementById('libroFormBtn').textContent = 'Actualizar libro';
+            document.getElementById('libroForm').scrollIntoView({behavior: 'smooth'});
+        });
+    });
+
+    // Precargar modal de sanción
+    document.querySelectorAll('.sancion-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('sancionPersonaId').value = btn.dataset.personaId;
+            document.getElementById('sancionPersonaNombre').textContent = btn.dataset.personaNombre;
+        });
+    });
+</script>
+</body>
+</html>
