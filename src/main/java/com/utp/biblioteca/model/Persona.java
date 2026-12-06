@@ -74,4 +74,9 @@ public abstract class Persona implements Identificable {
         }
         throw new IllegalStateException("La persona no es un prestatario válido");
     }
+    
+    public boolean estaSancionado() { return false; }
+    
+    public java.math.BigDecimal getMontoSancion() { return java.math.BigDecimal.ZERO; }
+
 }

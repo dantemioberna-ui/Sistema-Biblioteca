@@ -261,12 +261,23 @@
                         <td th:text="${persona.nombre + ' ' + persona.apellido}"></td>
                         <td th:text="${persona.documento}"></td>
                         <td>
-                            <span class="badge bg-success" th:if="${persona.tipo == 'ESTUDIANTE' and !persona.sancionado}">Sin sanción</span>
-                            <span class="badge bg-danger" th:if="${persona.tipo == 'ESTUDIANTE' and persona.sancionado}">Sancionado (S/ <span th:text="${persona.montoSancion}"></span>)</span>
-                            <span class="badge bg-secondary" th:if="${persona.tipo != 'ESTUDIANTE'}">No aplica</span>
+                            <span class="badge bg-success"
+                                  th:if="${persona.tipo == 'Estudiante' and !persona.estaSancionado()}">Sin sanción</span>
+                            <span class="badge bg-danger"
+                                  th:if="${persona.tipo == 'Estudiante' and persona.estaSancionado()}">
+                                Sancionado (S/ <span th:text="${persona.montoSancion}"></span>)
+                            </span>
+                            <span class="badge bg-secondary"
+                                  th:if="${persona.tipo != 'Estudiante'}">No aplica</span>
                         </td>
                         <td class="text-end">
-                            <form th:if="${persona.tipo == 'ESTUDIANTE' and persona.sancionado}"
+                            <button type="button" class="btn btn-sm btn-outline-danger sancion-btn"
+                                    th:if="${persona.tipo == 'Estudiante' and !persona.estaSancionado()}"
+                                    data-bs-toggle="modal" data-bs-target="#sancionModal"
+                                    th:attr="data-persona-id=${persona.id}, data-persona-nombre=${persona.nombre + ' ' + persona.apellido}">
+                                <i class="bi bi-exclamation-octagon"></i> Sancionar
+                            </button>
+                            <form th:if="${persona.tipo == 'Estudiante' and persona.estaSancionado()}"
                                   th:action="@{/admin/sanciones/levantar/{id}(id=${persona.id})}"
                                   method="post" class="d-inline">
                                 <button type="submit" class="btn btn-sm btn-outline-success">
